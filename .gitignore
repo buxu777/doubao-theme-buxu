@@ -1,0 +1,21 @@
+# 构建产物
+dist/
+*.exe
+*.dll
+*.pdb
+*.obj
+
+# 本机运行态 / 隐私缓存（绝不提交）
+cookies_cache.bin
+widget_debug.log
+*.log
+*.tmp
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.user
+*.suo
