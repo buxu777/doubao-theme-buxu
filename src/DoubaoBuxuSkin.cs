@@ -104,6 +104,17 @@ namespace DoubaoBuxuSkin
             return br;
         }
 
+        // 宿主自身的异常只记到安装目录的 host_error.log，不弹窗、不退出（进程一旦退出，标题栏按钮和余笺积分芯片会立刻消失）
+        static void HostLog(string msg)
+        {
+            try
+            {
+                string p = Path.Combine(BaseDir ?? AppDomain.CurrentDomain.BaseDirectory, "host_error.log");
+                File.AppendAllText(p, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + msg + "\r\n", Encoding.UTF8);
+            }
+            catch { }
+        }
+
         class Conn
         {
             public string Id;
@@ -141,6 +152,8 @@ namespace DoubaoBuxuSkin
             BaseDir = AppDomain.CurrentDomain.BaseDirectory;
             SkinJs = File.ReadAllText(Path.Combine(BaseDir, "skin.js"), Encoding.UTF8);
             try { FindDoubaoExe(); } catch { }   // 启动时先记住豆包 exe 路径
+            // 正常启动（手动点快捷方式或看护拉起）：清掉上次「确认退出」留下的标记，让看护继续生效
+            try { string oldFlag = Path.Combine(BaseDir, "host_exit.flag"); if (File.Exists(oldFlag)) File.Delete(oldFlag); } catch { }
 
             BuildWindow();
             if (launchMode) HandleLaunchMode();
@@ -180,6 +193,16 @@ namespace DoubaoBuxuSkin
 
             App app = new App();
             app.InitializeComponent();
+            app.DispatcherUnhandledException += delegate (object s, DispatcherUnhandledExceptionEventArgs e)
+            {
+                // 界面事件里漏网的异常：只记日志并吞掉，不让注入器整个退出
+                HostLog("DispatcherUnhandledException: " + e.Exception);
+                e.Handled = true;
+            };
+            AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e)
+            {
+                HostLog("UnhandledException: " + e.ExceptionObject);
+            };
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             app.Run();
             Running = false;
@@ -270,7 +293,16 @@ namespace DoubaoBuxuSkin
             ((Button)Win.FindName("BtnLaunch")).Click += delegate { OnLaunch(); };
             ((Button)Win.FindName("BtnHide")).Click += delegate { Win.Hide(); };
             TextBlock exit = (TextBlock)Win.FindName("TxtExit");
-            exit.MouseLeftButtonUp += delegate { Running = false; Win.Close(); Environment.Exit(0); };
+            exit.MouseLeftButtonUp += delegate
+            {
+                // 退出前必须二次确认：注入器退出后标题栏自绘按钮和「余笺」积分芯片会整条消失，很容易像“皮肤坏了”
+                MessageBoxResult r = MessageBox.Show(
+                    "退出后，右上角的「余笺」积分芯片和自绘窗口按钮会立即消失，豆包标题栏回到原生样式，积分也不再自动刷新。\n\n确定要退出「不虚 · 质肤」注入器吗？\n（确认后本次开机不再自动拉起；双击桌面「豆包质肤」快捷方式可重新启动）",
+                    "退出 · 不虚 · 质肤", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                if (r != MessageBoxResult.Yes) return;
+                try { File.WriteAllText(Path.Combine(BaseDir, "host_exit.flag"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")); } catch { }
+                Running = false; Win.Close(); Environment.Exit(0);
+            };
             Win.Closing += delegate (object s, System.ComponentModel.CancelEventArgs e)
             {
                 // 点 X 不退出，只隐藏，注入器继续在后台守着

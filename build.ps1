@@ -1,4 +1,4 @@
-# 一键编译「不虚 · 质肤（豆包版）」注入器（.NET Framework 4.x，Windows 自带 csc 即可）
+﻿# 一键编译「不虚 · 质肤（豆包版）」注入器（.NET Framework 4.x，Windows 自带 csc 即可）
 # 用法：在仓库根目录运行  powershell -ExecutionPolicy Bypass -File .\build.ps1
 # 输出：dist\DoubaoBuxuSkin.exe 以及运行所需的 skin.js / 图标 / 使用说明
 param(
@@ -48,6 +48,12 @@ $icon = Join-Path $root "assets\app-icon.ico"
 & $csc /nologo /target:winexe /platform:anycpu /optimize+ /utf8output `
     "/out:$exe" "/win32icon:$icon" @refArgs @srcFiles
 if ($LASTEXITCODE -ne 0) { throw "编译失败（csc exit $LASTEXITCODE）" }
+
+# 看护程序：开机自启后常驻后台（--loop），豆包在跑但注入器不在时自动把它以 --hidden 拉起来
+$wdExe = Join-Path $OutDir "DoubaoBuxuWatchdog.exe"
+& $csc /nologo /target:winexe /platform:anycpu /optimize+ /utf8output `
+    "/out:$wdExe" "/win32icon:$icon" @refArgs (Join-Path $src "DoubaoBuxuWatchdog.cs")
+if ($LASTEXITCODE -ne 0) { throw "看护程序编译失败（csc exit $LASTEXITCODE）" }
 
 Copy-Item -LiteralPath (Join-Path $root "skin.js") -Destination (Join-Path $OutDir "skin.js") -Force
 Copy-Item -LiteralPath (Join-Path $root "docs\使用说明.txt") -Destination (Join-Path $OutDir "使用说明.txt") -Force

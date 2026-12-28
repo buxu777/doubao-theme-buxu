@@ -1,5 +1,7 @@
 (function () {
   // 不虚 · 质肤（豆包版 v2）—— 皮肤注入脚本
+  // v2.7 新增：任务清单卡片改为 DSH 风格（头部「任务 · N 已完成 · 已完成 x/y」+ 分段进度条 + 完成绿点），触发胶囊同步为卡片式圆角
+  // 加固（2026-12-26）：宿主心跳检测——宿主（DoubaoBuxuSkin.exe）不在时网页右上角回退显示积分芯片并标注「注入器未运行」，面板同步提示；配合注入器看护自动拉起与退出二次确认
   // v2.6 修订：思考强度条改为直接内嵌在模型菜单列表下方（同 DSH 布局），原生「推理强度」行与二级子菜单隐藏；档位按模型自动适配（DeepSeek 五档 / Kimi 三档）
   // 公开版：默认助手头像改为原创「质」印（不再内嵌豆包官方形象）；「余笺」积分抓取默认关闭（可在设置面板手动开启，开启后只读取本机 doubao.com 登录态并只读查询官方额度接口）
   // v2.5 修订：积分芯片改由宿主画在原生标题栏右上角空白位（最小化按钮左侧 10px），网页头部不再占用位置；点芯片从标题栏正下方弹出余笺明细卡，配色/余笺开关与当前皮肤同步
@@ -18,6 +20,7 @@
     return;
   }
   window.__bxSkinVer = 3;
+  window.__bxSkinBootAt = Date.now();
   window.__bxDoubaoSkinLoaded = true;
 
   var PALETTES = {"slate2":{"id":"slate2","scheme":"dark","label":{"zh":"质肤·石墨","en":"Buxu Slate"},"accent":"#A5ADB6","effort":"ember","colors":{"bgBase":"#161616","bg1":"#161616","bg2":"#2B2B2B","bg3":"#1C1F24","sidebar":"#2B2B2B","composer":"#2B2B2B","bubble":"#282828","right":"#161616","select":"#414141","hover":"#333333","text":"#D4D4D4","text2":"#B4B4B4","text3":"#939393","project":"#A0A0A0","card":"#1E1E1E","caption":"#929292","dimmed":"#939393","accent":"#68798C","border":"rgba(255,255,255,0.07)","cardBorder":"#414141","warn":"#FF8A30","hairline":"#222222","panelEdge":"#3A3A3A"}},"cloud2":{"id":"cloud2","scheme":"light","label":{"zh":"质肤·云白","en":"Buxu Cloud"},"accent":"#465F72","effort":"ember","colors":{"bgBase":"#F2F2F4","bg1":"#F2F2F4","bg2":"#EBEBEE","bg3":"#FAFAFB","sidebar":"#E2E2E6","composer":"#FCFCFD","bubble":"#EBEBEE","right":"#F2F2F4","select":"#CFCFD4","hover":"#D8D8DC","text":"#1A1A1A","text2":"#3A3A3A","text3":"#636363","project":"#4E4E4E","card":"#FAFAFB","caption":"#5C5C5C","dimmed":"#636363","accent":"#4E6076","border":"rgba(0,0,0,0.08)","cardBorder":"#D9D9DD","warn":"#C2610F","hairline":"#E8E8EA","panelEdge":"#C8C8CE"}},"cangqing":{"id":"cangqing","scheme":"dark","label":{"zh":"质肤·藏青","en":"Buxu Indigo"},"accent":"#5D8AC6","effort":"seafire","colors":{"bgBase":"#0C1220","bg1":"#0C1220","bg2":"#151D2C","bg3":"#1D2635","sidebar":"#111828","composer":"#1B2434","bubble":"#141B29","right":"#0C1220","select":"#25303F","hover":"#1A2230","text":"#D6DAE2","text2":"#ABB2BE","text3":"#838B98","project":"#979FAE","card":"#151D2C","caption":"#838B98","dimmed":"#838B98","accent":"#5B83B8","border":"rgba(255,255,255,0.07)","cardBorder":"#222C3D","warn":"#E2A15C","hairline":"#171F2E","panelEdge":"#273244"}},"ricepaper":{"id":"ricepaper","scheme":"light","label":{"zh":"质肤·宣纸","en":"Buxu Rice Paper"},"accent":"#8D5E35","effort":"amber","colors":{"bgBase":"#F7F3EC","bg1":"#F7F3EC","bg2":"#F0EAE0","bg3":"#FDFAF5","sidebar":"#ECE5D9","composer":"#FFFDF9","bubble":"#F1EBE0","right":"#F7F3EC","select":"#DDD3C3","hover":"#E8DFD1","text":"#2E2A24","text2":"#57514A","text3":"#736C62","project":"#5E574E","card":"#FDFAF5","caption":"#736C62","dimmed":"#736C62","accent":"#96663F","border":"rgba(0,0,0,0.08)","cardBorder":"#DCD2C2","warn":"#B4562A","hairline":"#EEE8DD","panelEdge":"#D2C7B5"}},"lavender":{"id":"lavender","scheme":"light","label":{"zh":"质肤·熏衣草","en":"Buxu Lavender"},"accent":"#6454A0","effort":"violetfire","colors":{"bgBase":"#E9E4F2","bg1":"#E9E4F2","bg2":"#DED7EC","bg3":"#F4F1F9","sidebar":"#DED7EC","composer":"#F4F1F9","bubble":"#DED7EC","right":"#E9E4F2","select":"#CFC6E2","hover":"#DED7EC","text":"#17141F","text2":"#37303F","text3":"#574E61","project":"#37303F","card":"#F4F1F9","caption":"#574E61","dimmed":"#574E61","accent":"#6454A0","border":"rgba(0,0,0,0.08)","cardBorder":"#CFC6E2","warn":"#B5651D","hairline":"#DED7EC","panelEdge":"#CFC6E2"}},"rose":{"id":"rose","scheme":"light","label":{"zh":"质肤·豆沙","en":"Buxu Rose"},"accent":"#A3504E","effort":"blushfire","colors":{"bgBase":"#F2E5E2","bg1":"#F2E5E2","bg2":"#E8D8D4","bg3":"#FAF3F1","sidebar":"#E8D8D4","composer":"#FAF3F1","bubble":"#E8D8D4","right":"#F2E5E2","select":"#DCC5C1","hover":"#E8D8D4","text":"#1F1516","text2":"#43302F","text3":"#66504F","project":"#43302F","card":"#FAF3F1","caption":"#66504F","dimmed":"#66504F","accent":"#A3504E","border":"rgba(0,0,0,0.08)","cardBorder":"#DCC5C1","warn":"#B5651D","hairline":"#E8D8D4","panelEdge":"#DCC5C1"}},"sage":{"id":"sage","scheme":"light","label":{"zh":"质肤·鼠尾草","en":"Buxu Sage"},"accent":"#467A5E","effort":"mossfire","colors":{"bgBase":"#E4EDE6","bg1":"#E4EDE6","bg2":"#D8E3DA","bg3":"#F1F6F2","sidebar":"#D8E3DA","composer":"#F1F6F2","bubble":"#D8E3DA","right":"#E4EDE6","select":"#C5D6C9","hover":"#D8E3DA","text":"#131C16","text2":"#33433A","text3":"#536459","project":"#33433A","card":"#F1F6F2","caption":"#536459","dimmed":"#536459","accent":"#467A5E","border":"rgba(0,0,0,0.08)","cardBorder":"#C5D6C9","warn":"#B5651D","hairline":"#D8E3DA","panelEdge":"#C5D6C9"}},"milktea":{"id":"milktea","scheme":"light","label":{"zh":"质肤·奶茶","en":"Buxu Milk Tea"},"accent":"#8E5E3A","effort":"amber","colors":{"bgBase":"#EFE6D8","bg1":"#EFE6D8","bg2":"#E5DAC9","bg3":"#F8F3EA","sidebar":"#E5DAC9","composer":"#F8F3EA","bubble":"#E5DAC9","right":"#EFE6D8","select":"#D8C8B2","hover":"#E5DAC9","text":"#1C150E","text2":"#42362A","text3":"#65574A","project":"#42362A","card":"#F8F3EA","caption":"#65574A","dimmed":"#65574A","accent":"#8E5E3A","border":"rgba(0,0,0,0.08)","cardBorder":"#D8C8B2","warn":"#B5651D","hairline":"#E5DAC9","panelEdge":"#D8C8B2"}},"mist":{"id":"mist","scheme":"light","label":{"zh":"质肤·雾蓝","en":"Buxu Mist"},"accent":"#436A9A","effort":"seafire","colors":{"bgBase":"#E3EAF3","bg1":"#E3EAF3","bg2":"#D7E0EC","bg3":"#F0F5FA","sidebar":"#D7E0EC","composer":"#F0F5FA","bubble":"#D7E0EC","right":"#E3EAF3","select":"#C5D3E3","hover":"#D7E0EC","text":"#121A24","text2":"#323F4D","text3":"#52606F","project":"#323F4D","card":"#F0F5FA","caption":"#52606F","dimmed":"#52606F","accent":"#436A9A","border":"rgba(0,0,0,0.08)","cardBorder":"#C5D3E3","warn":"#B5651D","hairline":"#D7E0EC","panelEdge":"#C5D3E3"}},"nightviolet":{"id":"nightviolet","scheme":"dark","label":{"zh":"质肤·夜紫","en":"Buxu Night Violet"},"accent":"#9B7FD4","effort":"violetfire","colors":{"bgBase":"#17131F","bg1":"#17131F","bg2":"#221C2D","bg3":"#2B2438","sidebar":"#221C2D","composer":"#2B2438","bubble":"#221C2D","right":"#17131F","select":"#322A42","hover":"#221C2D","text":"#DDD8E8","text2":"#B3ABC4","text3":"#8A8299","project":"#B3ABC4","card":"#2B2438","caption":"#8A8299","dimmed":"#8A8299","accent":"#9B7FD4","border":"rgba(255,255,255,0.07)","cardBorder":"#322A42","warn":"#E2A15C","hairline":"#221C2D","panelEdge":"#322A42"}},"scarletnight":{"id":"scarletnight","scheme":"dark","label":{"zh":"质肤·绯夜","en":"Buxu Scarlet Night"},"accent":"#D47A80","effort":"blushfire","colors":{"bgBase":"#1E1416","bg1":"#1E1416","bg2":"#2A1D20","bg3":"#34252A","sidebar":"#2A1D20","composer":"#34252A","bubble":"#2A1D20","right":"#1E1416","select":"#3D2A2E","hover":"#2A1D20","text":"#E6DADC","text2":"#BFAEB1","text3":"#968589","project":"#BFAEB1","card":"#34252A","caption":"#968589","dimmed":"#968589","accent":"#D47A80","border":"rgba(255,255,255,0.07)","cardBorder":"#3D2A2E","warn":"#E2A15C","hairline":"#2A1D20","panelEdge":"#3D2A2E"}},"mossnight":{"id":"mossnight","scheme":"dark","label":{"zh":"质肤·墨绿","en":"Buxu Moss Night"},"accent":"#6FAE8F","effort":"mossfire","colors":{"bgBase":"#121A16","bg1":"#121A16","bg2":"#1B2621","bg3":"#23302A","sidebar":"#1B2621","composer":"#23302A","bubble":"#1B2621","right":"#121A16","select":"#2B3A32","hover":"#1B2621","text":"#D8E2DC","text2":"#AEBEB5","text3":"#86978D","project":"#AEBEB5","card":"#23302A","caption":"#86978D","dimmed":"#86978D","accent":"#6FAE8F","border":"rgba(255,255,255,0.07)","cardBorder":"#2B3A32","warn":"#E2A15C","hairline":"#1B2621","panelEdge":"#2B3A32"}},"lotus":{"id":"lotus","scheme":"light","label":{"zh":"质肤·藕荷","en":"Buxu Lotus"},"accent":"#8E5A84","effort":"orchidfire","colors":{"bgBase":"#EDE2EA","bg1":"#EDE2EA","bg2":"#E3D6E0","bg3":"#F6EEF4","sidebar":"#E3D6E0","composer":"#F6EEF4","bubble":"#E3D6E0","right":"#EDE2EA","select":"#D6C4D2","hover":"#E3D6E0","text":"#1F1620","text2":"#423243","text3":"#645266","project":"#423243","card":"#F6EEF4","caption":"#645266","dimmed":"#645266","accent":"#8E5A84","border":"rgba(0,0,0,0.08)","cardBorder":"#D6C4D2","warn":"#B5651D","hairline":"#E3D6E0","panelEdge":"#D6C4D2"}},"apricot":{"id":"apricot","scheme":"light","label":{"zh":"质肤·杏粉","en":"Buxu Apricot"},"accent":"#B5714A","effort":"amber","colors":{"bgBase":"#F5E7DC","bg1":"#F5E7DC","bg2":"#EBDBCE","bg3":"#FBF2EA","sidebar":"#EBDBCE","composer":"#FBF2EA","bubble":"#EBDBCE","right":"#F5E7DC","select":"#DFC9B8","hover":"#EBDBCE","text":"#231811","text2":"#473629","text3":"#6B5545","project":"#473629","card":"#FBF2EA","caption":"#6B5545","dimmed":"#6B5545","accent":"#B5714A","border":"rgba(0,0,0,0.08)","cardBorder":"#DFC9B8","warn":"#B5651D","hairline":"#EBDBCE","panelEdge":"#DFC9B8"}},"bamboo":{"id":"bamboo","scheme":"light","label":{"zh":"质肤·竹青","en":"Buxu Bamboo"},"accent":"#5C8055","effort":"mossfire","colors":{"bgBase":"#E6EDE4","bg1":"#E6EDE4","bg2":"#DAE4D8","bg3":"#F2F7F1","sidebar":"#DAE4D8","composer":"#F2F7F1","bubble":"#DAE4D8","right":"#E6EDE4","select":"#C9D8C6","hover":"#DAE4D8","text":"#161E15","text2":"#384638","text3":"#5A6859","project":"#384638","card":"#F2F7F1","caption":"#5A6859","dimmed":"#5A6859","accent":"#5C8055","border":"rgba(0,0,0,0.08)","cardBorder":"#C9D8C6","warn":"#B5651D","hairline":"#DAE4D8","panelEdge":"#C9D8C6"}},"smokeviolet":{"id":"smokeviolet","scheme":"light","label":{"zh":"质肤·烟紫","en":"Buxu Smoke Violet"},"accent":"#7059A6","effort":"violetfire","colors":{"bgBase":"#E6E2EC","bg1":"#E6E2EC","bg2":"#DBD6E3","bg3":"#F2EFF6","sidebar":"#DBD6E3","composer":"#F2EFF6","bubble":"#DBD6E3","right":"#E6E2EC","select":"#CBC4D9","hover":"#DBD6E3","text":"#1A1721","text2":"#3C3647","text3":"#5D566B","project":"#3C3647","card":"#F2EFF6","caption":"#5D566B","dimmed":"#5D566B","accent":"#7059A6","border":"rgba(0,0,0,0.08)","cardBorder":"#CBC4D9","warn":"#B5651D","hairline":"#DBD6E3","panelEdge":"#CBC4D9"}},"tanjin":{"id":"tanjin","scheme":"dark","label":{"zh":"质肤·炭金","en":"Buxu Charcoal Gold"},"accent":"#D4A43A","effort":"codex","colors":{"bgBase":"#2F2F2F","bg1":"#2F2F2F","bg2":"#3D3D3D","bg3":"#434343","sidebar":"#393939","composer":"#474747","bubble":"#373737","right":"#2F2F2F","select":"#4E4E4E","hover":"#424242","text":"#F7F2EA","text2":"#DCD5C9","text3":"#C6BFB4","project":"#CFC8BC","card":"#454545","caption":"#C6BFB4","dimmed":"#C6BFB4","accent":"#D4A43A","border":"rgba(255,255,255,0.08)","cardBorder":"#505050","warn":"#E08A3C","hairline":"#3A3A3A","panelEdge":"#585858"}},"olive":{"id":"olive","scheme":"dark","label":{"zh":"质肤·橄榄","en":"Buxu Olive"},"accent":"#EECEB3","effort":"mossfire","colors":{"bgBase":"#424B39","bg1":"#424B39","bg2":"#4D5843","bg3":"#535E48","sidebar":"#4A5440","composer":"#56624A","bubble":"#48513E","right":"#424B39","select":"#5C684F","hover":"#525D47","text":"#FCF6EE","text2":"#F2E8DA","text3":"#E6DACA","project":"#F0E5D6","card":"#545F49","caption":"#E6DACA","dimmed":"#E6DACA","accent":"#EECEB3","border":"rgba(255,255,255,0.09)","cardBorder":"#5E6B51","warn":"#E8A44C","hairline":"#4B5641","panelEdge":"#657357"}}};
@@ -290,6 +293,11 @@
     '@keyframes bxEffSweep { 0% { left: -45%; } 100% { left: 105%; } }',
     /* ---- 余笺（右上角积分） ---- */
     '#bx-yj { display: none !important; }', // v2.5：积分芯片改由宿主画在原生标题栏右上角（窗口按钮左侧），网页内只保留明细卡
+    // 加固（2026-12-26）：宿主心跳断了（注入器被关/崩了）→ 回退到网页右上角（豆包原生窗口按钮左侧）显示积分芯片，绝不出现“额度没了只剩空白”
+    'html[data-bx-host="0"] #bx-yj:not(.bx-yj-off) { display: inline-flex !important; align-items: center; gap: 6px; position: fixed; top: 8px; right: 148px; z-index: 2147483490; height: 26px; padding: 0 8px; border-radius: 8px; box-sizing: border-box; color: var(--bx-text) !important; background: var(--bx-sidebar); border: 1px solid var(--bx-panel-edge); font: 12px/1 "Microsoft YaHei", "PingFang SC", sans-serif; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.22); }',
+    'html[data-bx-host="0"] #bx-yj:not(.bx-yj-off):hover { border-color: var(--bx-accent); }',
+    'html[data-bx-host="0"] #bx-yj .bx-yj-offline { color: var(--bx-warn); font-size: 10.5px; }',
+    '.bx-host-tip { display: none; margin: 6px 0 2px; padding: 7px 9px; border-radius: 8px; font-size: 11px; line-height: 1.5; color: var(--bx-warn); background: rgba(224,138,60,.10); border: 1px solid rgba(224,138,60,.35); }',
     '#bx-yj:hover { border-color: var(--bx-accent); }',
     '#bx-yj.bx-yj-off { display: none; }',
     '#bx-yj svg { width: 14px; height: 14px; color: var(--bx-accent); flex: none; }',
@@ -317,6 +325,36 @@
     'html[data-bx-skin="1"].bx-paper-dark #bx-paper-overlay { opacity: .07; }',
     'html[data-bx-skin="1"].bx-paper-light #bx-paper-overlay { opacity: .08; }',
     'html[data-bx-skin="1"].bx-paper-off #bx-paper-overlay { opacity: 0; }',
+    /* ---- 任务清单（DSH 风格：头部计数 + 分段进度条 + 绿点列表） ---- */
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] { left: 0 !important; right: 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; transform: none !important; padding: 44px 0 0 !important; box-sizing: border-box !important; border-radius: 12px !important; border: 1px solid var(--bx-border) !important; background: var(--bx-card) !important; box-shadow: 0 10px 28px rgba(0,0,0,.22) !important; overflow: hidden !important; }',
+    'html[data-theme="light"][data-bx-skin="1"] [class*="list-AoU_2g"] { box-shadow: 0 10px 28px rgba(0,0,0,.10) !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="scrollContainer-"] { padding: 14px 0 10px !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"] { flex: 0 0 28px !important; height: 28px !important; padding: 0 16px !important; gap: 12px !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="title-ygG1gJ"] { font-size: 13px !important; line-height: 20px !important; color: var(--bx-text2) !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"][data-task-status="2"] [class*="title-ygG1gJ"] { color: var(--bx-text) !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="inProgressTitle"] [class*="titleText"] > span { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: var(--bx-text) !important; -webkit-text-fill-color: currentColor !important; animation: none !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="iconSlot-"] { flex: 0 0 22px !important; width: 22px !important; height: 22px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"][data-task-status="3"] [class*="iconSlot-"] > *, html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"][data-task-status="1"] [class*="iconSlot-"] > * { display: none !important; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"][data-task-status="3"] [class*="iconSlot-"]::before { content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; background: #22C55E; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"][data-task-status="1"] [class*="iconSlot-"]::before { content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--bx-text3); opacity: .5; box-sizing: border-box; }',
+    'html[data-bx-skin="1"] [class*="list-AoU_2g"] [class*="item-SSZz7k"][data-task-status="2"] [class*="progressIcon-"] { color: var(--bx-accent) !important; width: 16px !important; height: 16px !important; padding: 1px !important; }',
+    'html[data-bx-skin="1"] .bx-task-head { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: 10px 16px 0; box-sizing: border-box; pointer-events: none; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-row { display: flex; align-items: center; gap: 8px; height: 22px; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-ico { display: inline-flex; width: 16px; height: 16px; color: var(--bx-text2); opacity: .85; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-ico svg { width: 16px; height: 16px; display: block; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-title { color: var(--bx-text); font-size: 15px; font-weight: 700; line-height: 22px; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-sub { color: var(--bx-text3); font-size: 12.5px; line-height: 22px; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-count { color: var(--bx-text); font-size: 13.5px; font-weight: 700; line-height: 22px; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-chev { margin-left: auto; display: inline-flex; color: var(--bx-text3); opacity: .75; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-chev svg { width: 16px; height: 16px; display: block; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-seg { display: flex; gap: 4px; height: 4px; margin: 8px -12px 0; }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-seg i { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--bx-card-border); }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-seg i.done { background: var(--bx-text2); }',
+    'html[data-bx-skin="1"] .bx-task-head .bx-task-seg i.active { background: var(--bx-accent); }',
+    'html[data-bx-skin="1"] [class*="trigger-qoRE2s"] { height: 34px !important; padding: 0 12px 0 10px !important; border-radius: 12px !important; border: 1px solid var(--bx-border) !important; background: var(--bx-card) !important; color: var(--bx-text2) !important; font-size: 13px !important; font-weight: 500 !important; box-shadow: 0 4px 14px rgba(0,0,0,.16) !important; }',
+    'html[data-bx-skin="1"] [class*="trigger-qoRE2s"]:hover { background: var(--bx-hover) !important; color: var(--bx-text) !important; }',
+    'html[data-bx-skin="1"] [class*="trigger-qoRE2s"] .dbd-button__content { gap: 6px !important; }',
+    'html[data-bx-skin="1"] [class*="trigger-qoRE2s"] [class*="triggerIcon-"] { width: 16px !important; height: 16px !important; padding: 1px !important; }',
     /* ---- 杂项 ---- */
     'html[data-bx-skin="1"] ::-webkit-scrollbar-thumb { background: var(--bx-card-border) !important; border-radius: 8px; }',
     'html[data-bx-skin="1"] ::selection { background: var(--bx-accent-soft) !important; }'
@@ -447,7 +485,7 @@
       ['--bx-select', c.select], ['--bx-hover', c.hover], ['--bx-card', c.card],
       ['--bx-text', c.text], ['--bx-text2', c.text2], ['--bx-text3', c.text3],
       ['--bx-accent', accentFill], ['--bx-accent-hover', accentHover], ['--bx-accent-ink', accentText], ['--bx-accent-text', accentText], ['--bx-accent-soft', accentSoft], ['--bx-accent-ring', rgba(accentFill, dark ? 0.55 : 0.45)], ['--bx-on-accent', onAccent],
-      ['--bx-border', c.border], ['--bx-card-border', c.cardBorder], ['--bx-panel-edge', c.panelEdge], ['--bx-hairline', c.hairline],
+      ['--bx-border', c.border], ['--bx-card-border', c.cardBorder], ['--bx-panel-edge', c.panelEdge], ['--bx-hairline', c.hairline], ['--bx-warn', c.warn || '#E08A3C'],
       ['--bx-sidebar-glass', c.sidebar], ['--bx-composer-glass', base],
       ['--bx-sidebar-glass-full', rgba(c.sidebar, 0.62)], ['--bx-composer-glass-full', rgba(base, 0.66)],
       ['--bx-menu-glass', rgba(c.card, 0.72)],
@@ -880,7 +918,7 @@
     if (!yjEl) {
       yjEl = document.createElement('div'); yjEl.id = 'bx-yj';
       yjEl.setAttribute('role', 'button'); yjEl.setAttribute('tabindex', '0'); yjEl.setAttribute('aria-label', '查看豆包积分明细');
-      yjEl.innerHTML = YJ_SVG + '<b class="bx-yj-num">积分 --</b><span class="bx-yj-tier"></span>';
+      yjEl.innerHTML = YJ_SVG + '<b class="bx-yj-num">积分 --</b><span class="bx-yj-tier"></span><span class="bx-yj-offline" style="display:none">注入器未运行</span>';
       yjEl.addEventListener('click', function (ev) { ev.stopPropagation(); yjOpen = !yjOpen; renderQuotaUI(); });
       yjEl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); yjOpen = !yjOpen; renderQuotaUI(); } });
       document.body.appendChild(yjEl);
@@ -891,9 +929,32 @@
       document.body.appendChild(yjCardEl);
     }
   }
+  // ---- 宿主存活检测（2026-12-26）：宿主每 50ms 调一次 __bxTakeCmd，这里记下最后心跳；心跳断了就由网页回退显示积分 ----
+  function hostMissing() {
+    var now = Date.now(), beat = window.__bxHostBeat || 0;
+    if (!beat) return (now - (window.__bxSkinBootAt || now)) > 6000;   // 页面加载 6 秒还没收到宿主心跳 → 视为注入器不在
+    return (now - beat) > 4000;
+  }
+  var hostStateLast = '';
+  function syncHostState() {
+    var miss = hostMissing();
+    var root = document.documentElement;
+    var want = miss ? '0' : '1';
+    if (root.getAttribute('data-bx-host') !== want) root.setAttribute('data-bx-host', want);
+    if (hostStateLast !== want) {
+      hostStateLast = want;
+      var tip = document.getElementById('bx-host-tip');
+      if (tip) tip.style.display = miss ? 'block' : 'none';
+      if (yjEl) yjEl.title = miss
+        ? ('注入器未运行：显示的是缓存积分' + (window.__bxQuota && window.__bxQuota.upd ? '（' + window.__bxQuota.upd + ' 更新）' : '') + '；双击桌面「豆包质肤」快捷方式可恢复标题栏和自动刷新')
+        : '查看豆包积分明细';
+    }
+    return miss;
+  }
   function renderQuotaUI() {
     ensureYj();
     if (!yjEl) return;
+    var hostMiss = syncHostState();
     yjEl.classList.toggle('bx-yj-off', !cfg.yj.on);
     if (yjCardEl) yjCardEl.classList.toggle('bx-show', !!(cfg.yj.on && yjOpen));
     // 网页内芯片已隐藏，明细卡挂在宿主标题栏芯片正下方（窗口右侧窗口按钮组 138 + 芯片右边距 10 - 1px 窗口边框）
@@ -906,9 +967,11 @@
       numEl.textContent = '积分 --';
       tierEl.textContent = '';
     }
+    var offEl = yjEl.querySelector('.bx-yj-offline');
+    if (offEl) offEl.style.display = (hostMiss && cfg.yj.on) ? 'inline' : 'none';
     yjEl.setAttribute('aria-expanded', (yjOpen && cfg.yj.on) ? 'true' : 'false');
     if (yjCardEl) {
-      yjCardEl.style.top = '0px'; yjCardEl.style.right = '147px';
+      yjCardEl.style.top = hostMiss ? '38px' : '0px'; yjCardEl.style.right = '147px';
       if (yjOpen && cfg.yj.on) {
         // 只有数据/开关真的变化才重建卡片，避免每次 refreshDom 重写 innerHTML（选中文字、悬停、「正在刷新…」被冲掉）
         var sig = (window.__bxQuotaSeq || 0) + '|' + (window.__bxQuotaErr || '') + '|' + (q ? JSON.stringify(q) : 'none');
@@ -976,6 +1039,7 @@
     try { renderQuotaUI(); } catch (e) { }
   };
   window.__bxTakeCmd = function () {
+    try { window.__bxHostBeat = Date.now(); } catch (e) { }
     try {
       if (window.__bxCmdQueue && window.__bxCmdQueue.length) return window.__bxCmdQueue.shift();
     } catch (e) { }
@@ -1037,6 +1101,7 @@
       '<div class="bx-row"><label>强度条配色</label><select class="bx-select" id="bx-eff-grad" aria-label="推理强度条配色"></select><span class="bx-grad-prev" id="bx-grad-prev" title="当前强度条渐变"></span></div>' +
       '<div class="bx-sec-h">余笺 · 右上角积分</div>' +
       '<div class="bx-opt-row"><div class="bx-opt" id="bx-opt-yj">显示余笺</div></div>' +
+      '<div class="bx-host-tip" id="bx-host-tip">注入器未运行：标题栏自绘按钮和积分自动刷新已暂停，这里显示的是缓存积分。双击桌面「豆包质肤」快捷方式即可恢复（看护通常 1 分钟内也会自动拉起）。</div>' +
       '<div class="bx-foot"><span><span class="bx-link" id="bx-act-reload">刷新页面</span>　<span class="bx-link" id="bx-act-restart">重启豆包</span></span><span class="bx-link bx-reset" id="bx-reset">恢复默认</span></div>';
     document.body.appendChild(panelEl);
 
@@ -1171,6 +1236,7 @@
     if (gp) { var gname = gv === 'auto' ? (p.effort || 'codex') : gv; gp.title = '当前强度条渐变：' + ((GRADIENTS[gname] && GRADIENTS[gname].label) || gname); }
     updateFabPos();
     setOn('bx-opt-yj', cfg.yj.on);
+    var htip = panelEl.querySelector('#bx-host-tip'); if (htip) htip.style.display = hostMissing() ? 'block' : 'none';
   }
 
   function togglePanel() {
@@ -1187,6 +1253,35 @@
     for (var i = 0; i < ms.length; i++) { var r = ms[i].getBoundingClientRect(); if (r.width > 4 && r.height > 4) return true; }
     return false;
   }
+  // ------------------------------------------------------------------ 任务清单（DSH 风格：头部计数 + 分段进度条 + 绿点列表）
+  var TASK_HEAD_ICON = '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="2.5" cy="4.5" r="1.2" fill="currentColor"/><path d="M6 4.5h7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="2.5" cy="11.5" r="1.2" fill="currentColor"/><path d="M6 11.5h7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  var TASK_HEAD_CHEV = '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function decorateTaskPanel() {
+    var list = document.querySelector('[class*="list-AoU_2g"]');
+    if (!list) return;
+    var items = list.querySelectorAll('[class*="item-SSZz7k"]');
+    var total = items.length;
+    if (!total) return;
+    var states = [], done = 0;
+    for (var i = 0; i < total; i++) {
+      var st = items[i].getAttribute('data-task-status') || '1';
+      states.push(st);
+      if (st === '3') done++;
+    }
+    var head = list.querySelector(':scope > .bx-task-head');
+    if (!head) {
+      head = document.createElement('div');
+      head.className = 'bx-task-head';
+      head.setAttribute('aria-hidden', 'true');
+      list.appendChild(head);
+    }
+    var sig = states.join(',');
+    if (head.getAttribute('data-sig') === sig) return;
+    head.setAttribute('data-sig', sig);
+    var segs = '';
+    for (var j = 0; j < total; j++) segs += '<i class="' + (states[j] === '3' ? 'done' : states[j] === '2' ? 'active' : 'pending') + '"></i>';
+    head.innerHTML = '<div class="bx-task-row"><span class="bx-task-ico">' + TASK_HEAD_ICON + '</span><span class="bx-task-title">任务</span><span class="bx-task-sub">' + done + ' 已完成</span><span class="bx-task-count">已完成 ' + done + '/' + total + '</span><span class="bx-task-chev">' + TASK_HEAD_CHEV + '</span></div><div class="bx-task-seg">' + segs + '</div>';
+  }
   // ------------------------------------------------------------------ DOM 刷新（节流）
   function refreshDom() {
     try { markComposer(); } catch (e) { }
@@ -1194,6 +1289,7 @@
     try { markAvatarImg(); } catch (e) { }
     try { decorateEffortMenu(); } catch (e) { }
     try { syncMiniEffort(); } catch (e) { }
+    try { decorateTaskPanel(); } catch (e) { }
     try { ensureYj(); if (yjOpen && menuVisible()) yjOpen = false; renderQuotaUI(); } catch (e) { }
     try { updateFabPos(); } catch (e) { }
   }

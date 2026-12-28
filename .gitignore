@@ -1,6 +1,9 @@
 # 构建产物
 dist/
 *.exe
+# 例外：豆包插件随包附带的 v2.7.0 运行文件（供「上传插件」直接使用）
+!doubao-plugin/skills/buxu-zhifu/assets/DoubaoBuxuSkin.exe
+!doubao-plugin/skills/buxu-zhifu/assets/DoubaoBuxuWatchdog.exe
 *.dll
 *.pdb
 *.obj
