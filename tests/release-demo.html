@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>不虚 · 质肤（豆包版）效果演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bx-bg1, #2f2f2f); color: var(--bx-text, #f7f2ea); font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  #root, #chat-route-layout { display: flex; width: 100%; height: 100%; }
+  nav[data-testid="chat_route_layout_leftside_nav"] { flex: none; display: flex; }
+  #flow_chat_sidebar { width: 100%; height: 100%; display: flex; flex-direction: column; padding: 14px 10px 12px; overflow: hidden; color: var(--bx-sidebar-text); }
+  .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 12px; }
+  .sb-logo { font-size: 19px; font-weight: 700; letter-spacing: .5px; color: var(--bx-sidebar-text); display: flex; align-items: center; gap: 6px; }
+  .sb-logo i { width: 22px; height: 22px; border-radius: 7px; background: var(--bx-accent); display: inline-block; position: relative; }
+  .sb-logo i::after { content: ""; position: absolute; inset: 6px; border-radius: 3px; background: var(--bx-sidebar); }
+  .sb-new { margin: 2px 2px 12px; height: 38px; border-radius: 10px; background: var(--bx-sidebar-hover); color: var(--bx-sidebar-text); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13.5px; font-weight: 600; }
+  .sb-new b { color: var(--bx-accent); font-size: 18px; font-weight: 500; line-height: 1; }
+  .sb-item { height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 11px; border-radius: 8px; font-size: 13px; color: var(--bx-sidebar-text2); white-space: nowrap; }
+  .sb-item svg { width: 15px; height: 15px; flex: none; opacity: .82; }
+  .sb-sep { height: 1px; background: var(--bx-sidebar-border); margin: 10px 8px 12px; }
+  .sb-cap { font-size: 10.5px; color: var(--bx-sidebar-text3); padding: 0 11px 5px; letter-spacing: .5px; }
+  .sb-item.on { background: var(--bx-sidebar-select); color: var(--bx-sidebar-text); }
+  .sb-item.plain { height: 30px; font-size: 12.5px; }
+  .sb-item.drop { color: var(--bx-sidebar-text3); }
+  .sb-item .dot { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--bx-sidebar-text3); flex: none; margin: 0 4px; }
+  .sb-item.on .dot { border-color: var(--bx-accent); background: var(--bx-accent); }
+  .sb-grow { flex: 1; }
+  .sb-user { display: flex; align-items: center; gap: 9px; padding: 10px 8px 0; margin-top: 8px; border-top: 1px solid var(--bx-sidebar-border); font-size: 13px; color: var(--bx-sidebar-text); }
+  .sb-user .ava { width: 30px; height: 30px; border-radius: 9px; background: var(--bx-avatar-user) center/cover no-repeat, #E8C33A; box-shadow: 0 0 0 1px var(--bx-border); flex: none; }
+  .sb-user .gear { margin-left: auto; color: var(--bx-sidebar-text3); font-size: 15px; }
+
+  #chat-route-main { flex: 1; min-width: 0; display: flex; }
+  #chat-route-main > main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 46px; flex: none; display: flex; align-items: center; padding: 0 16px; gap: 12px; position: relative; color: var(--bx-text2); }
+  .topbar .left { display: flex; gap: 15px; align-items: center; font-size: 16px; }
+  .topbar .left span { opacity: .72; }
+  .topbar .mid { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; line-height: 1.25; }
+  .topbar .mid b { display: block; font-size: 12.5px; font-weight: 700; color: var(--bx-text); letter-spacing: .3px; }
+  .topbar .mid em { display: block; font-style: normal; font-size: 9.5px; color: var(--bx-text3); margin-top: 1px; }
+  .topbar .right { margin-left: auto; display: flex; align-items: center; gap: 15px; font-size: 15px; }
+  .topbar .right .chip { font-size: 10px; color: var(--bx-accent); border: 1px solid var(--bx-card-border); background: var(--bx-card); border-radius: 999px; padding: 2px 9px; line-height: 1.35; }
+  .win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 22px; }
+  .chat-scroll { flex: 1; min-height: 0; overflow: hidden; padding-top: 8px; }
+  .max-w-\(--content-max-width\) { width: 100%; }
+  .send-row { display: flex; justify-content: flex-end; margin: 0 0 18px; }
+  .send-row .bub { background: var(--bx-bubble); border: 1px solid var(--bx-card-border); border-radius: var(--bx-bubble-radius, 12px); padding: 9px 15px; max-width: 76%; font-size: 14px; line-height: 1.65; color: var(--bx-text); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+  .recv-row { margin: 0 0 18px; }
+  .recv-row .who { font-size: 10.5px; color: var(--bx-text3); margin: 0 0 6px 2px; display: flex; align-items: center; gap: 6px; }
+  .recv-row .who i { width: 5px; height: 5px; border-radius: 50%; background: var(--bx-accent); display: inline-block; }
+  .recv-row .answer { font-size: 14px; line-height: 1.72; color: var(--bx-text); }
+  .recv-row .answer p { margin: 0 0 7px; }
+  .recv-row .hint { font-size: 12px; color: var(--bx-text3); margin-top: 2px; }
+  .recv-row .md-box-root { font-family: inherit; }
+  .inline-demo { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; margin: 0 2px; }
+  .inline-demo .eff { width: 34px; height: 8px; border-radius: 4px; background: rgba(128,128,128,.32); overflow: hidden; display: inline-block; }
+  .inline-demo .eff i { display: block; height: 100%; width: 100%; background: var(--bx-effort-grad); border-radius: 4px; }
+  .composer-wrap { flex: none; padding: 4px 0 20px; }
+  .bx-composer { width: 100%; border-radius: var(--bx-input-radius, 24px) !important; padding: 12px 16px 10px !important; min-height: 92px; display: flex; flex-direction: column; }
+  .composer-input { font-size: 14px; color: var(--bx-text3); flex: 1; }
+  .composer-bar { display: flex; align-items: center; margin-top: 8px; gap: 8px; font-size: 12px; color: var(--bx-text2); }
+  .composer-bar .pill { height: 25px; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; border-radius: 7px; background: var(--bx-hover); color: var(--bx-accent); font-size: 11.5px; font-weight: 600; }
+  .composer-bar .pill.neutral { color: var(--bx-text2); font-weight: 500; }
+  .composer-bar .spacer { flex: 1; }
+  .composer-bar .model { display: inline-flex; align-items: center; gap: 6px; color: var(--bx-text); font-weight: 600; }
+  .composer-bar .model .mini { width: 34px; height: 8px; border-radius: 4px; background: rgba(128,128,128,.3); overflow: hidden; display: inline-block; }
+  .composer-bar .model .mini i { display: block; height: 100%; width: 100%; background: var(--bx-effort-grad); }
+  .composer-bar .send { width: 28px; height: 28px; border-radius: 50%; background: var(--bx-accent); color: var(--bx-on-accent, #111); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+  #bx-panel { font-family: "Microsoft YaHei", "Microsoft YaHei UI", sans-serif !important; }
+</style>
+<script>
+  // 仅用于发布效果图的脱敏演示配置（独立 Chromium profile，不接触真实用户配置）
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var mode = q.get('mode') || 'tanjin';
+    var lay = { sideW: 236, rowH: 32, colMax: 0, cardRad: 8, stagePad: 8, bubbleRad: 16, inputRad: 22, panelRad: 14 };
+    var cfg = {
+      palette: mode === 'custom' ? 'custom:demo01' : 'tanjin',
+      paper: true, glass: 'soft', tone: 'neutral', typo: true,
+      lay: lay,
+      custom: mode === 'custom' ? [{ id: 'custom:demo01', name: '夜蓝白栏', sidebar: '#E8EEF7', bg: '#0F1B2D', accent: '#6FA8FF' }] : [],
+      hidden: [], deleted: [],
+      av: { on: true, size: 44, rad: 22, user: '', asst: '', userHist: [], asstHist: [] },
+      eff: { on: true, dust: true, mat: true, grad: 'auto' },
+      yj: { on: false }
+    };
+    if (mode === 'custompal') {
+      cfg.custom = [{ id: 'custom:demo01', name: '雾松青', sidebar: '#10201E', bg: '#182B28', accent: '#78C2B2' }];
+      cfg.palette = 'custom:demo01';
+      cfg.lay.cardRad = 12; cfg.lay.stagePad = 4; cfg.lay.bubbleRad = 20; cfg.lay.inputRad = 18; cfg.lay.panelRad = 12;
+      cfg.tone = 'warm';
+    }
+    if (mode === 'cool') { cfg.tone = 'cool'; cfg.palette = 'mist'; }
+    if (mode === 'warm') { cfg.tone = 'warm'; cfg.palette = 'tanjin'; }
+    try { localStorage.setItem('bx_doubao_skin_v1', JSON.stringify(cfg)); } catch (e) { }
+  })();
+</script>
+</head>
+<body>
+<div id="root">
+  <div id="chat-route-layout">
+    <nav data-testid="chat_route_layout_leftside_nav">
+      <div id="flow_chat_sidebar">
+        <div class="sb-head">
+          <div class="sb-logo"><i></i>豆包</div>
+          <span style="color:var(--bx-text3);font-size:14px">⌕</span>
+        </div>
+        <div class="sb-new"><b>+</b>新对话</div>
+        <div class="sb-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>工作台</div>
+        <div class="sb-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2l1.6 3.4L13 6l-2.5 2.4L11 12 8 10.3 5 12l.5-3.6L3 6l3.4-.6z"/></svg>AI 创作</div>
+        <div class="sb-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.2"/></svg>定时任务</div>
+        <div class="sb-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 8l4.5 4.5L13 4.5"/></svg>插件 · 技能</div>
+        <div class="sb-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5h11v8h-11zM5 2.5h6v2H5z"/></svg>资料库</div>
+        <div class="sb-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3.5" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="12.5" cy="8" r="1"/></svg>更多</div>
+        <div class="sb-sep"></div>
+        <div class="sb-cap">置顶</div>
+        <div class="sb-item plain drop"><span class="dot"></span>主对话</div>
+        <div class="sb-cap" style="margin-top:12px">项目</div>
+        <div class="sb-item plain drop"><span class="dot"></span>不虚质肤</div>
+        <div class="sb-cap" style="margin-top:12px">最近</div>
+        <div class="sb-item plain on"><span class="dot"></span>不虚质肤 · 界面预览</div>
+        <div class="sb-item plain drop"><span class="dot"></span>双头像自定义效果</div>
+        <div class="sb-item plain drop"><span class="dot"></span>配色与面板预览</div>
+        <div class="sb-item plain drop"><span class="dot"></span>浅色主题对比</div>
+        <div class="sb-grow"></div>
+        <div class="sb-user"><span class="ava"></span><span>不虚</span><span class="gear">⚙</span></div>
+      </div>
+    </nav>
+    <div id="chat-route-main">
+      <main>
+        <div class="topbar">
+          <div class="left"><span>←</span><span>→</span><span>⌕</span></div>
+          <div class="mid"><b>不虚质肤 · 界面预览</b><em>效果演示 · 非真实对话</em></div>
+          <div class="right"><span class="chip" id="palChip">● 质肤 · 炭金</span><span>⋯</span><span>↗</span><span>☰</span></div>
+        </div>
+        <div class="win-body">
+          <div class="chat-scroll">
+            <div class="max-w-(--content-max-width)">
+              <div data-testid="send_message" class="send-row">
+                <div><div class="content-aaK9kH rounded-g-send-msg-bubble-radius bub">帮我把豆包换成「不虚 · 质肤」的炭金配色，字要耐看，模型菜单里调强度。</div></div>
+              </div>
+              <div data-testid="receive_message" class="recv-row">
+                <div class="who"><i></i>已完成 · 已应用皮肤与排印优化</div>
+                <div class="md-box-root answer">
+                  <p>已经换好了。侧栏、输入框和气泡现在都跟着配色走；点开模型菜单，列表下方直接就是<span class="inline-demo"><span class="eff"><i></i></span></span>思考强度滑条，拖动或点档位都会真的切换。</p>
+                  <p class="hint">试试右下角金色「质」按钮：18 套配色、纸纹、玻璃与布局都能即时切换。</p>
+                </div>
+              </div>
+              <div data-testid="receive_message" class="recv-row">
+                <div class="who"><i></i>换肤建议</div>
+                <div class="md-box-root answer">
+                  <p>看腻了还能用三种颜色自己配一套；我的头像和你的头像也能分开换，各自记住最近 3 张。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="composer-wrap">
+            <div class="bx-composer">
+              <div class="ProseMirror composer-input">发消息或创建任务... / 使用技能 @ 添加资料</div>
+              <div class="composer-bar">
+                <span class="pill neutral">＋</span>
+                <span class="pill">▣ 本地电脑</span>
+                <span class="pill">◈ 不虚质肤</span>
+                <span class="pill neutral">技能</span>
+                <span class="spacer"></span>
+                <span class="model">DeepSeek V4.1 Flash <span class="mini"><i></i></span> 最高</span>
+                <span class="send">↑</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+<script src="../skin.js"></script>
+<script>setTimeout(function(){var c=document.querySelector("#bx-grid .bx-card.bx-active");if(c&&c.title){document.getElementById("palChip").textContent="● "+c.title;}},160);</script>
+</body>
+</html>

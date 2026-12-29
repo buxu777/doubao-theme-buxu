@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>不虚质肤 v2.16 QA Harness</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 14px/1.5 "Microsoft YaHei", sans-serif; }
+  #root, #chat-route-layout { display: flex; height: 100%; width: 100%; }
+  nav[data-testid="chat_route_layout_leftside_nav"] { width: 280px; flex: none; background: #393939; display: flex; }
+  #flow_chat_sidebar { width: 100%; padding: 12px; box-sizing: border-box; background: #393939; }
+  #chat-route-main { flex: 1; min-width: 0; display: flex; background: #393939; }
+  #chat-route-main > main { flex: 1; margin: 6px; border-radius: 6px; background: #2f2f2f; padding: 18px; overflow: hidden; }
+  .max-w-\(--content-max-width\) { max-width: 1000px; margin: 0 auto; }
+  [data-testid="send_message"] { display: flex; justify-content: flex-end; margin: 10px 0; }
+  .content-aaK9kH { border-radius: 12px; background: #373737; padding: 10px 14px; }
+  [data-testid="receive_message"] { margin: 10px 0; }
+  .bx-composer { border-radius: 24px; background: #474747; padding: 16px; margin-top: 12px; min-height: 52px; box-sizing: border-box; }
+  .ProseMirror { min-height: 20px; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="chat-route-layout">
+    <nav data-testid="chat_route_layout_leftside_nav">
+      <div id="flow_chat_sidebar">
+        <div data-testid="create_conversation_button"><div>新对话</div></div>
+        <a class="conversation-item e2e-test-active" href="#">演示会话</a>
+      </div>
+    </nav>
+    <div id="chat-route-main">
+      <main>
+        <div class="max-w-(--content-max-width)">
+          <div data-testid="send_message"><div><div class="content-aaK9kH rounded-g-send-msg-bubble-radius">帮我把配色调暖一点</div></div></div>
+          <div data-testid="receive_message"><div><div class="md-box-root">好的，已经调好了。这是演示回复，不含真实聊天记录。</div></div></div>
+          <div class="bx-composer"><div class="ProseMirror" contenteditable="true">输入消息…</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+<script src="../skin.js"></script>
+</body>
+</html>

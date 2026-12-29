@@ -279,7 +279,7 @@ namespace DoubaoBuxuSkin
       <TextBlock x:Name=""TxtStatus"" Text=""○ 正在等待豆包…"" FontSize=""13""/>
     </Border>
     <TextBlock Grid.Row=""2"" Text=""打开豆包后，右下角会出现金色「质」按钮 —— 点它挑 18 套配色（炭金 / 石墨 / 宣纸 / 云白…）。"" FontSize=""11.5"" Foreground=""#B8B2A6"" TextWrapping=""Wrap"" Margin=""2,10,0,0""/>
-    <TextBlock Grid.Row=""3"" Text=""「余笺」默认关闭；在右下角面板开启「显示余笺」后，右上角会只读查询本机账号积分，默认 55 秒更新一次，随时可关。"" FontSize=""11.5"" Foreground=""#B8B2A6"" TextWrapping=""Wrap"" Margin=""2,3,0,0"" />
+    <TextBlock Grid.Row=""3"" Text=""「余额」默认关闭；在右下角面板开启「显示余额」后，右上角会只读查询本机账号余额，默认 55 秒更新一次，随时可关。"" FontSize=""11.5"" Foreground=""#B8B2A6"" TextWrapping=""Wrap"" Margin=""2,3,0,0"" />
     <StackPanel Grid.Row=""5"" Orientation=""Horizontal"">
       <Button x:Name=""BtnLaunch"" Content=""以质肤模式启动 / 重启豆包"" Style=""{StaticResource BtnPrimary}""/>
       <Button x:Name=""BtnHide"" Content=""隐藏到后台"" Style=""{StaticResource BtnGhost}"" Margin=""8,0,0,0""/>
@@ -297,7 +297,7 @@ namespace DoubaoBuxuSkin
             {
                 // 退出前必须二次确认：注入器退出后标题栏自绘按钮和「余笺」积分芯片会整条消失，很容易像“皮肤坏了”
                 MessageBoxResult r = MessageBox.Show(
-                    "退出后，右上角的「余笺」积分芯片和自绘窗口按钮会立即消失，豆包标题栏回到原生样式，积分也不再自动刷新。\n\n确定要退出「不虚 · 质肤」注入器吗？\n（确认后本次开机不再自动拉起；双击桌面「豆包质肤」快捷方式可重新启动）",
+                    "退出后，右上角的「余额」芯片和自绘窗口按钮会立即消失，豆包标题栏回到原生样式，余额也不再自动刷新。\n\n确定要退出「不虚 · 质肤」注入器吗？\n（确认后本次开机不再自动拉起；双击桌面「豆包质肤」快捷方式可重新启动）",
                     "退出 · 不虚 · 质肤", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
                 if (r != MessageBoxResult.Yes) return;
                 try { File.WriteAllText(Path.Combine(BaseDir, "host_exit.flag"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")); } catch { }
