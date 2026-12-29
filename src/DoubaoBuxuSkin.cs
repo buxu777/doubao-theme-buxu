@@ -273,7 +273,7 @@ namespace DoubaoBuxuSkin
     </Grid.RowDefinitions>
     <StackPanel Grid.Row=""0"" Orientation=""Horizontal"">
       <TextBlock Text=""不虚 · 质肤"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#D4A43A""/>
-      <TextBlock Text=""  豆包版"" FontSize=""11"" Foreground=""#9A958C"" VerticalAlignment=""Bottom"" Margin=""0,0,0,3""/>
+      <TextBlock Text=""  豆包主题皮肤"" FontSize=""11"" Foreground=""#9A958C"" VerticalAlignment=""Bottom"" Margin=""0,0,0,3""/>
     </StackPanel>
     <Border Grid.Row=""1"" Background=""#393939"" CornerRadius=""8"" Padding=""12,9"" Margin=""0,12,0,0"">
       <TextBlock x:Name=""TxtStatus"" Text=""○ 正在等待豆包…"" FontSize=""13""/>

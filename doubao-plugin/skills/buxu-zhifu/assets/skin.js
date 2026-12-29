@@ -1715,7 +1715,7 @@ var lastPalSig = '';
     panelEl.setAttribute('role', 'dialog'); panelEl.setAttribute('aria-label', '不虚 · 质肤 面板');
     panelEl.addEventListener('click', function (ev) { ev.stopPropagation(); });
     panelEl.innerHTML =
-      '<div class="bx-p-head"><span class="bx-p-title">不虚 · 质肤</span><span class="bx-p-sub" id="bx-p-sub">豆包版 · 双头像</span></div>' +
+      '<div class="bx-p-head"><span class="bx-p-title">不虚 · 质肤</span><span class="bx-p-sub" id="bx-p-sub">豆包主题皮肤 · 双头像</span></div>' +
       '<div class="bx-p-desc">给豆包换一身有质感的皮。点什么马上变，自动记住。</div>' +
       '<div class="bx-sec-h">配色</div><div class="bx-grid" id="bx-grid"></div>' +
       '<div class="bx-custom-box">' +
@@ -1869,7 +1869,7 @@ var lastPalSig = '';
     var setOn = function (id, on) { var e = panelEl.querySelector('#' + id); if (e) e.classList.toggle('bx-on', !!on); };
     var setVal = function (id, v) { var e = panelEl.querySelector('#' + id); if (e && document.activeElement !== e) e.value = v; };
     var vis = bxVisiblePaletteIds();
-    var subEl = panelEl.querySelector('#bx-p-sub'); if (subEl) subEl.textContent = '豆包版 · ' + vis.length + ' 套配色';
+    var subEl = panelEl.querySelector('#bx-p-sub'); if (subEl) subEl.textContent = '豆包主题皮肤 · ' + vis.length + ' 套配色';
     var tones = qsa('#bx-tone-row .bx-opt');
     for (var t = 0; t < tones.length; t++) tones[t].classList.toggle('bx-on', tones[t].getAttribute('data-tone') === (cfg.tone || 'neutral'));
     setOn('bx-opt-paper', cfg.paper);

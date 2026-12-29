@@ -33,11 +33,12 @@
 - 公开版保持 `yj.on: false` 隐私默认：只有用户在面板开启「显示余额」后，宿主才读取本机登录态并只读请求官方额度接口；关闭后不读登录态、不请求接口。
 - 版本号：`window.__bxSkinVer` 7 → 8；程序 `AssemblyFileVersion` 2.16.0.0；豆包插件 `plugin.json` 2.16.0；README、使用说明、SKILL.md 更新到 v2.16.0。
 - 发布图：新增/更新 `cover.png`、`social-preview.png`、`main-tanjin.png`、`palette-panel.png`、`custom-palette.png`、`tone-settings.png`、`panel-settings.png`、`dual-avatar.png`（均基于真实 `skin.js` 的脱敏演示页渲染）。
+- 文案与定位统一为**「豆包主题皮肤」**：封面与社交预览增加「豆包主题皮肤」徽标及说明，界面演示图顶栏标注「豆包主题皮肤 · 效果演示 · 非真实对话」，面板副标题改为「豆包主题皮肤 · 双头像 / N 套配色」，注入器窗口顶栏与程序属性、快捷方式说明、README、使用说明、插件介绍与仓库简介同步；封面底部旧「余笺可选」字样更正为「余额可选」。
 
 ### 验证
 
 - `node --check skin.js`：通过。
-- 离线 Chromium 回归（`node scripts/qa-v216.mjs`，`tests/harness-v216.html`）：**91 条断言全部通过**，报告见 `docs/qa-report-v2.16.0.json`。覆盖启动默认与隐私、灰阶、几何 CSS、自定义配色保存 / 编辑 / 删除回落 / 6 套上限、隐藏 / 恢复 / 彻底删除、对比度与独立侧栏、双头像上传 / 滚轮 / 拖动 / 滑杆 / 历史 3 张 / 历史切换 / 恢复默认 / 非法格式、刷新持久化、旧配置迁移、重复注入保护。
-- 真实豆包页面回归（CDP 9223，最终安装版 exe 2.16.0.0 + `skin.js`）：**29 条断言全部通过**，报告见 `docs/real-page-verify-v2.16.0.json`。覆盖面板结构与「显示余额」文案、灰阶实时变色、五条几何滑杆命中真实 DOM（main 14px / margin 2px、真实发送气泡 18px、composer 16px、panel 12px）、自定义「夜蓝白栏」触发独立侧栏且对比度达标、标题栏配色同步、助手头像上传与 1.80× 裁剪、历史记录、恢复默认保留历史、默认助手头像为原创金印「质」；验证结束后已恢复用户原配置并重载复核。
+- 离线 Chromium 回归（`node scripts/qa-v216.mjs`，`tests/harness-v216.html`）：**92 条断言全部通过**，报告见 `docs/qa-report-v2.16.0.json`。覆盖启动默认与隐私、面板副标题「豆包主题皮肤」、灰阶、几何 CSS、自定义配色保存 / 编辑 / 删除回落 / 6 套上限、隐藏 / 恢复 / 彻底删除、对比度与独立侧栏、双头像上传 / 滚轮 / 拖动 / 滑杆 / 历史 3 张 / 历史切换 / 恢复默认 / 非法格式、刷新持久化、旧配置迁移、重复注入保护。
+- 真实豆包页面回归（CDP 9223，最终安装版 exe 2.16.0.0 + `skin.js`）：**30 条断言全部通过**，报告见 `docs/real-page-verify-v2.16.0.json`。覆盖面板结构、「显示余额」文案与副标题「豆包主题皮肤」、灰阶实时变色、五条几何滑杆命中真实 DOM（main 14px / margin 2px、真实发送气泡 18px、composer 16px、panel 12px）、自定义「夜蓝白栏」触发独立侧栏且对比度达标、标题栏配色同步、助手头像上传与 1.80× 裁剪、历史记录、恢复默认保留历史、默认助手头像为原创金印「质」；验证结束后已恢复用户原配置并重载复核。
 - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`（Windows PowerShell 5.1）：编译成功，`DoubaoBuxuSkin.exe` FileVersion 2.16.0.0 / ProductVersion 2.16.0。
 - 发布压缩包与插件包：见 Release 资产校验值。

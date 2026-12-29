@@ -1,4 +1,4 @@
-﻿# 为「不虚 · 质肤（豆包版）」创建/更新桌面快捷方式（可选创建开机启动项）
+﻿# 为「不虚 · 质肤 · 豆包主题皮肤」创建/更新桌面快捷方式（可选创建开机启动项）
 # 用法（在解压目录里运行）：
 #   powershell -ExecutionPolicy Bypass -File .\install-shortcut.ps1
 #   powershell -ExecutionPolicy Bypass -File .\install-shortcut.ps1 -Startup
@@ -38,7 +38,7 @@ $s.TargetPath = $exe
 $s.Arguments = "--launch"
 $s.WorkingDirectory = $base
 if (Test-Path -LiteralPath $ico) { $s.IconLocation = "$ico,0" }
-$s.Description = "不虚 · 质肤（豆包版）"
+$s.Description = "不虚 · 质肤 · 豆包主题皮肤"
 $s.Save()
 
 if ($Startup) {
@@ -47,7 +47,7 @@ if ($Startup) {
     $s2.Arguments = "--hidden"
     $s2.WorkingDirectory = $base
     if (Test-Path -LiteralPath $ico) { $s2.IconLocation = "$ico,0" }
-    $s2.Description = "不虚 · 质肤（豆包版）后台注入器"
+    $s2.Description = "不虚 · 质肤 · 豆包主题皮肤 后台注入器"
     $s2.Save()
     if (Test-Path -LiteralPath $watchdogExe) {
         $s3 = $ws.CreateShortcut($watchdogLnk)
@@ -55,7 +55,7 @@ if ($Startup) {
         $s3.Arguments = "--loop"
         $s3.WorkingDirectory = $base
         if (Test-Path -LiteralPath $ico) { $s3.IconLocation = "$ico,0" }
-        $s3.Description = "不虚 · 质肤（豆包版）注入器看护：注入器不在时自动拉起"
+        $s3.Description = "不虚 · 质肤 · 豆包主题皮肤 注入器看护：注入器不在时自动拉起"
         $s3.Save()
     }
 }

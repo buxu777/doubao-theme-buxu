@@ -157,6 +157,7 @@ async function run() {
   assert(title0.endsWith('|0'), '标题栏配色指令携带余额关闭标记')
   assert((await ev(`document.getElementById('bx-opt-yj').textContent`)) === '显示余额', '面板余额开关文案为「显示余额」')
   assert((await ev(`Array.from(document.querySelectorAll('#bx-panel .bx-sec-h')).map(e=>e.textContent).join('|')`)).includes('余额 · 右上角积分'), '面板余额分区标题为「余额 · 右上角积分」')
+  assert((await ev(`document.getElementById('bx-p-sub').textContent`)).includes('豆包主题皮肤'), '面板副标题明确标注「豆包主题皮肤」')
 
   console.log('\n[2] 灰阶倾向')
   const baseHex = await cssVar('--bx-bg-base')
