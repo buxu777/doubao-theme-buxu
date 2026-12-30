@@ -1,5 +1,5 @@
-// 不虚 · 质肤（豆包版）v2.16 离线 Chromium QA
-// 运行：node scripts/qa-v216.mjs
+// 不虚 · 质肤（豆包版）v2.17 离线 Chromium QA
+// 运行：node scripts/qa-v217.mjs
 // 依赖：本机 Chromium（默认用 Playwright 缓存的 chromium-1223，可用 CHROME 环境变量覆盖）
 import fs from 'node:fs'
 import os from 'node:os'
@@ -8,10 +8,10 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const HARNESS = pathToFileURL(path.join(REPO, 'tests', 'harness-v216.html')).href
+const HARNESS = pathToFileURL(path.join(REPO, 'tests', 'harness-v217.html')).href
 const CHROME = process.env.CHROME || 'C:/Users/Administrator/AppData/Local/ms-playwright/chromium-1223/chrome-win64/chrome.exe'
 const PORT = 9339
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buxu-v216-qa-'))
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buxu-v217-qa-'))
 const chrome = spawn(CHROME, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
   '--disable-features=Translate,MediaRouter', `--remote-debugging-port=${PORT}`,
@@ -71,13 +71,13 @@ async function markDoc() { navMark = 'qa' + Math.random().toString(36).slice(2);
 async function nav() {
   await markDoc()
   await send('Page.navigate', { url: HARNESS })
-  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 8 && !!document.getElementById("bx-panel")`), 'skin boot')
+  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 9 && !!document.getElementById("bx-panel")`), 'skin boot')
   await sleep(200)
 }
 async function reload() {
   await markDoc()
   await send('Page.reload', { ignoreCache: true })
-  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 8 && !!document.getElementById("bx-panel")`), 'skin reboot')
+  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 9 && !!document.getElementById("bx-panel")`), 'skin reboot')
   await sleep(200)
 }
 async function setFiles(selector, files) {
@@ -140,7 +140,7 @@ async function run() {
   await nav()
 
   console.log('\n[1] 启动与默认配置')
-  assert(await ev(`window.__bxSkinVer === 8`), '皮肤版本 __bxSkinVer=8')
+  assert(await ev(`window.__bxSkinVer === 9`), '皮肤版本 __bxSkinVer=9')
   assert((await ev(`document.querySelectorAll('#bx-grid .bx-card').length`)) === 18, '配色网格渲染 18 套内置配色')
   await click('#bx-fab')
   assert(await ev(`document.getElementById('bx-panel').classList.contains('bx-show')`), '金色「质」按钮可打开面板')
@@ -151,6 +151,8 @@ async function run() {
   assert(c.palette === 'tanjin' && c.tone === 'neutral', '默认炭金 + 中性灰阶')
   assert(c.lay.cardRad === 6 && c.lay.stagePad === 6 && c.lay.bubbleRad === 12 && c.lay.inputRad === 24 && c.lay.panelRad === 14, '几何默认值 6/6/12/24/14')
   assert(c.av.user === '' && c.av.asst === '', '默认双头像均为内置素材')
+  assert(c.av.size === 36, '默认头像尺寸为 36px（我的头像与助手头像共用）')
+  assert((await cssVar('--bx-avatar-asst')).startsWith('url("data:image/gif;base64,'), '默认助手头像为动态 GIF 豆包头像')
   assert(c.yj.on === false, '公开版余额默认关闭')
   assert((await ev(`window.__bxPendingCmd || ''`)) === '', '余额关闭时启动不向宿主索要积分')
   const title0 = await ev(`window.__bxTitleCmd || ''`)
@@ -313,6 +315,38 @@ async function run() {
   assert(await ev(`document.documentElement.classList.contains('bx-sidebar-indep') === false`), '雾青同色系不启用独立侧栏')
   assert((await ev(`document.querySelectorAll('#bx-cus-list .bx-cus-item').length`)) === 1, '刷新后自定义列表仍显示 1 套')
 
+  console.log('\n[5b] GIF 动图头像支持')
+  await click('#bx-fab')
+  async function uploadGif(kind, file) {
+    await click(`[data-av-pick="${kind}"]`)
+    await setFiles('input[type=file]', [path.join(REPO, 'assets', file)])
+    await waitFor(() => ev(`document.getElementById('bx-av-msg').textContent.includes('GIF 动图头像')`), 'gif avatar applied')
+    await sleep(80)
+  }
+  await uploadGif('asst', 'avatar-assistant.gif')
+  c = await cfg()
+  assert(c.av.asst.startsWith('data:image/gif;base64,') && c.av.asst.length > 700000, '助手头像可上传 GIF 并保留完整动画数据')
+  assert(!(await ev(`(()=>{const m=document.getElementById('bx-crop-mask'); return !!m && m.classList.contains('bx-show')})()`)), 'GIF 上传不进入静态裁剪弹窗')
+  assert((await cssVar('--bx-avatar-asst')).includes(c.av.asst.slice(0, 80)), '助手头像 CSS 变量切换为动态 GIF')
+  await uploadGif('user', 'avatar-assistant.gif')
+  c = await cfg()
+  assert(c.av.user.startsWith('data:image/gif;base64,') && c.av.user.length > 700000, '我的头像也可上传 GIF 动图')
+  assert((await cssVar('--bx-avatar-user')).includes(c.av.user.slice(0, 80)), '我的头像 CSS 变量切换为动态 GIF')
+  const savedGifAsst = c.av.asst, savedGifUser = c.av.user
+  await nav()
+  await click('#bx-fab')
+  c = await cfg()
+  assert(c.av.asst === savedGifAsst && c.av.user === savedGifUser, '刷新后双头像 GIF 持久化保留')
+  assert((await cssVar('--bx-avatar-asst')).includes(savedGifAsst.slice(0, 80)), '刷新后助手 GIF 头像 CSS 恢复')
+  await click('[data-av-reset="asst"]')
+  await click('[data-av-reset="user"]')
+  await sleep(80)
+  c = await cfg()
+  assert(c.av.asst === '' && c.av.user === '' && c.av.asstHist.length >= 1 && c.av.userHist.length >= 1, '重置双头像后回到内置素材并保留 GIF 历史')
+  const asstDef = await cssVar('--bx-avatar-asst'), userDef = await cssVar('--bx-avatar-user')
+  assert(asstDef.startsWith('url("data:image/gif;base64,') && asstDef.length > 700000, '重置后默认助手头像仍为动态 GIF')
+  assert(userDef.startsWith('url("data:image/png;base64,'), '重置后默认我的头像仍为内置静态 PNG')
+
   console.log('\n[6] 旧版配置兼容与隐私')
   await ev(`localStorage.setItem('bx_doubao_skin_v1', JSON.stringify({palette:'tanjin',paper:true,glass:'soft',lay:{sideW:300,rowH:30,colMax:900},av:{on:true,size:30,rad:20,user:'data:image/png;base64,AAAA'},eff:{on:true,dust:true,mat:false,grad:'auto'},typo:true}))`)
   await reload()
@@ -331,12 +365,12 @@ async function run() {
   console.log('\n[7] 重复注入保护')
   const skinSrc = fs.readFileSync(path.join(REPO, 'skin.js'), 'utf8')
   await ev(skinSrc)
-  assert((await ev(`document.querySelectorAll('#bx-panel').length`)) === 1 && (await ev(`window.__bxSkinVer`)) === 8, '重复注入不产生第二个面板')
+  assert((await ev(`document.querySelectorAll('#bx-panel').length`)) === 1 && (await ev(`window.__bxSkinVer`)) === 9, '重复注入不产生第二个面板')
   assert((await ev(`Array.isArray(window.__bxCmdQueue) && window.__bxCmdQueue.includes(window.__bxTitleCmd)`)), '重复注入时标题栏命令仍在队列')
 
   console.log(`\nALL PASS: ${pass.length} assertions`)
-  const report = { version: '2.16.0', when: new Date().toISOString(), passed: pass.length, assertions: pass }
-  fs.writeFileSync(path.join(REPO, 'docs', 'qa-report-v2.16.0.json'), JSON.stringify(report, null, 2))
+  const report = { version: '2.17.0', when: new Date().toISOString(), passed: pass.length, assertions: pass }
+  fs.writeFileSync(path.join(REPO, 'docs', 'qa-report-v2.17.0.json'), JSON.stringify(report, null, 2))
 }
 
 try {

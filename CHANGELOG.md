@@ -2,6 +2,29 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 2.17.0 — 豆包动态头像、GIF 动图支持与头像加大（2026-12-30）
+
+### 新增
+
+- **GIF 动图头像支持**：我的头像与助手头像均可上传 GIF 动图（单文件 ≤750 KB），跳过静态裁剪弹窗，保留完整动画数据并居中显示；同样记入最近 3 张历史，刷新后保留。
+- **本地存储配额保护**：保存配置遇到 `localStorage` 空间不足时，自动裁剪较早的头像历史（必要时移除与当前头像重复的历史项，最多尝试 8 次）并返回保存结果，避免双 GIF 头像导致配置保存失败。
+
+### 改动
+
+- **默认助手头像改为豆包动态头像**：内嵌 320×320、45 帧循环 GIF（`assets/avatar-assistant.gif`），替换此前公开版的原创金印「质」；`assets/avatar-assistant.png` 与 `avatar-assistant-256.png` 同步为 GIF 首帧静态素材。
+- **默认头像尺寸加大**：`av.size` 默认值 28 → 36 px（我的头像与助手头像共用），面板滑杆仍支持 18–56 px；头像圆角默认 16%。
+- **GIF 上传规格**：`accept` 增加 `image/gif`，非 GIF 单图上限 700 KB → 1.2 MB（上传原图支持 ≤8 MB / ≤1600 万像素后裁剪为 128×128），GIF 直接读为 Data URL 并即时应用。
+- 版本号：`window.__bxSkinVer` 8 → 9；程序 `AssemblyFileVersion` 2.17.0.0；豆包插件 `plugin.json` 2.17.0；README、使用说明、SKILL.md 更新到 v2.17.0。
+- 发布材料：重新渲染 `cover.png`、`social-preview.png`、`main-tanjin.png`、`palette-panel.png`、`custom-palette.png`、`tone-settings.png`、`panel-settings.png`、`dual-avatar.png`，封面与社交预览更新为 v2.17.0 并标注 GIF 动图头像与 36 px 默认尺寸。
+- 回归脚本与测试页更新为 `scripts/qa-v217.mjs` / `tests/harness-v217.html`，新增默认 36 px、默认动态 GIF 助手头像、GIF 上传 / 不进入裁剪 / 持久化 / 重置保留等断言。
+
+### 验证
+
+- `node --check skin.js`：通过。
+- 离线 Chromium 回归（`node scripts/qa-v217.mjs`，`tests/harness-v217.html`）：**104 条断言全部通过**，报告见 `docs/qa-report-v2.17.0.json`。
+- 真实豆包页面回归（CDP 9223，最终安装版 exe 2.17.0.0 + `skin.js`）：**47 条断言全部通过**，报告见 `docs/real-page-verify-v2.17.0.json`。覆盖 `__bxSkinVer=9`、默认 `--bx-av=36px`、助手消息 `::before` 与我的消息 `::after` 均 36×36 且分别渲染 GIF / PNG、PNG 裁剪、GIF 双头像上传不裁剪与持久化、重置保持动态默认头像，以及原有灰阶 / 几何 / 独立侧栏验证；验证后已恢复用户原配置并重载复核。
+- `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`（Windows PowerShell 5.1）：编译成功，`DoubaoBuxuSkin.exe` FileVersion 2.17.0.0 / ProductVersion 2.17.0。
+
 ## 2.16.0 — 双头像、自定义配色、灰阶与几何细调（2026-12-29）
 
 > 本仓库自 v2.7.0 之后的首次公开更新，同时合并了安装版 v2.8–v2.15 中已经打磨完成但尚未公开的更新。

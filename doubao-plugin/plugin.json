@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "doubao-theme-buxu",
-  "version": "2.16.0",
-  "description": "豆包主题皮肤「不虚 · 质肤」：18 套深浅配色、最多 6 套自定义配色、双头像裁剪、灰阶与几何细调、思考强度条、任务清单与统计条，可选余额显示。仅 Windows，非官方。",
+  "version": "2.17.0",
+  "description": "豆包主题皮肤「不虚 · 质肤」：18 套深浅配色、最多 6 套自定义配色、双头像裁剪与 GIF 动图头像、灰阶与几何细调、思考强度条、任务清单与统计条，可选余额显示。仅 Windows，非官方。",
   "extensions": {
     "com.doubao": {
       "icon": "./com.doubao/assets/icon.png",
@@ -10,7 +10,7 @@
         "zh": "不虚 · 质肤"
       },
       "displayDescription": {
-        "zh": "豆包主题皮肤「不虚 · 质肤」的安装与维护助手：安装或启动皮肤、查看运行状态、恢复原版界面，并解答配色、自定义配色、双头像、灰阶与几何细调、思考强度条、任务清单、统计条与余额显示相关问题。"
+        "zh": "豆包主题皮肤「不虚 · 质肤」的安装与维护助手：安装或启动皮肤、查看运行状态、恢复原版界面，并解答配色、自定义配色、双头像与 GIF 动图头像、灰阶与几何细调、思考强度条、任务清单、统计条与余额显示相关问题。"
       },
       "pluginVisiblePlatforms": [
         "pc"
