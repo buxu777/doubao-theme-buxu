@@ -2,6 +2,29 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 2.18.0 — 头像再加大、全局 Codex 蓝紫强度条与新版豆包模型菜单适配（2026-12-31）
+
+### 改动
+
+- **默认头像再加大**：`av.size` 默认值 36 → 48 px（我的头像与助手头像共用），面板滑杆上限 56 → 72 px（18–72 px 可调）。
+- **思考强度条默认「Codex 蓝紫」**：`eff.grad` 默认值 `auto` → `codex`，质肤·石墨与质肤·炭金的推荐渐变从琥珀改为 Codex 蓝紫（#3D82F2 → #6A6FEA → #9367E0 → #A351E6）；仍可在面板切回其他渐变或跟随配色。
+- 版本号：`window.__bxSkinVer` 9 → 10；程序 `AssemblyFileVersion` 2.18.0.0；豆包插件 `plugin.json` 2.18.0；README、使用说明、SKILL.md 更新到 v2.18.0。
+- 发布材料：重新渲染 `cover.png`、`social-preview.png`、`main-tanjin.png`、`palette-panel.png`、`custom-palette.png`、`tone-settings.png`、`panel-settings.png`、`dual-avatar.png`，封面与社交预览更新为 v2.18.0 并标注默认 48 px 与全局 Codex 蓝紫。
+- 回归脚本与测试页更新为 `scripts/qa-v218.mjs` / `tests/harness-v218.html`，更新默认 48 px、滑杆上限 72 px、默认 Codex 渐变断言。
+
+### 修复
+
+- **适配新版豆包模型菜单**：豆包把模型列表每一行改成子菜单触发器，并把「推理强度」移进模型详情卡；旧版皮肤误把第一个模型行当作推理强度行隐藏，导致模型列表消失、菜单塌成窄条。现在只按文字定位真正的「推理强度」行，通过模型详情卡动态读取当前模型真实档位；模型列表完整显示，思考强度条仍内嵌在列表下方，点击档位可真实切换。
+- 模型菜单滚动容器在嵌入强度条时改为纵向堆叠（`flex-direction: column`），避免列表被挤成 0 宽；原生模型详情卡保留正常展示。
+- 探针打开详情卡/档位列表期间用 `bx-effort-opening` 隐藏原生弹出层，结束后自动清理，避免闪动与残留。
+
+### 验证
+
+- `node --check skin.js`：通过。
+- 离线 Chromium 回归（`node scripts/qa-v218.mjs`，`tests/harness-v218.html`）：**106 条断言全部通过**，报告见 `docs/qa-report-v2.18.0.json`。
+- 真实豆包页面回归（CDP 9223，最终安装版 exe 2.18.0.0 + `skin.js`）：**33 条断言全部通过**，报告见 `docs/real-page-verify-v2.18.0.json`。覆盖 `__bxSkinVer=10`、默认 `--bx-av=48px`、默认 Codex 蓝紫渐变、真实模型菜单完整显示（299×480、列表 290×391、强度条内嵌在下方且同宽）、点击档位 最高 → 高 → 最高 实测生效，以及用户原配置恢复复核。
+- `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`（Windows PowerShell 5.1）：编译成功，`DoubaoBuxuSkin.exe` FileVersion 2.18.0.0 / ProductVersion 2.18.0。
+
 ## 2.17.0 — 豆包动态头像、GIF 动图支持与头像加大（2026-12-30）
 
 ### 新增

@@ -1,5 +1,5 @@
-// 不虚 · 质肤（豆包版）v2.17 离线 Chromium QA
-// 运行：node scripts/qa-v217.mjs
+// 不虚 · 质肤（豆包版）v2.18 离线 Chromium QA
+// 运行：node scripts/qa-v218.mjs
 // 依赖：本机 Chromium（默认用 Playwright 缓存的 chromium-1223，可用 CHROME 环境变量覆盖）
 import fs from 'node:fs'
 import os from 'node:os'
@@ -8,10 +8,10 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const HARNESS = pathToFileURL(path.join(REPO, 'tests', 'harness-v217.html')).href
+const HARNESS = pathToFileURL(path.join(REPO, 'tests', 'harness-v218.html')).href
 const CHROME = process.env.CHROME || 'C:/Users/Administrator/AppData/Local/ms-playwright/chromium-1223/chrome-win64/chrome.exe'
 const PORT = 9339
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buxu-v217-qa-'))
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buxu-v218-qa-'))
 const chrome = spawn(CHROME, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
   '--disable-features=Translate,MediaRouter', `--remote-debugging-port=${PORT}`,
@@ -71,13 +71,13 @@ async function markDoc() { navMark = 'qa' + Math.random().toString(36).slice(2);
 async function nav() {
   await markDoc()
   await send('Page.navigate', { url: HARNESS })
-  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 9 && !!document.getElementById("bx-panel")`), 'skin boot')
+  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 10 && !!document.getElementById("bx-panel")`), 'skin boot')
   await sleep(200)
 }
 async function reload() {
   await markDoc()
   await send('Page.reload', { ignoreCache: true })
-  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 9 && !!document.getElementById("bx-panel")`), 'skin reboot')
+  await waitFor(() => ev(`window.__qaMark !== ${JSON.stringify(navMark)} && window.__bxSkinVer === 10 && !!document.getElementById("bx-panel")`), 'skin reboot')
   await sleep(200)
 }
 async function setFiles(selector, files) {
@@ -140,7 +140,7 @@ async function run() {
   await nav()
 
   console.log('\n[1] 启动与默认配置')
-  assert(await ev(`window.__bxSkinVer === 9`), '皮肤版本 __bxSkinVer=9')
+  assert(await ev(`window.__bxSkinVer === 10`), '皮肤版本 __bxSkinVer=10')
   assert((await ev(`document.querySelectorAll('#bx-grid .bx-card').length`)) === 18, '配色网格渲染 18 套内置配色')
   await click('#bx-fab')
   assert(await ev(`document.getElementById('bx-panel').classList.contains('bx-show')`), '金色「质」按钮可打开面板')
@@ -151,7 +151,9 @@ async function run() {
   assert(c.palette === 'tanjin' && c.tone === 'neutral', '默认炭金 + 中性灰阶')
   assert(c.lay.cardRad === 6 && c.lay.stagePad === 6 && c.lay.bubbleRad === 12 && c.lay.inputRad === 24 && c.lay.panelRad === 14, '几何默认值 6/6/12/24/14')
   assert(c.av.user === '' && c.av.asst === '', '默认双头像均为内置素材')
-  assert(c.av.size === 36, '默认头像尺寸为 36px（我的头像与助手头像共用）')
+  assert(c.av.size === 48, '默认头像尺寸为 48px（我的头像与助手头像共用）')
+  assert((await ev(`document.getElementById('bx-r-avsize').max`)) === '72', '头像尺寸滑杆上限为 72px')
+  assert(c.eff.grad === 'codex', '默认思考强度渐变为 Codex 蓝紫')
   assert((await cssVar('--bx-avatar-asst')).startsWith('url("data:image/gif;base64,'), '默认助手头像为动态 GIF 豆包头像')
   assert(c.yj.on === false, '公开版余额默认关闭')
   assert((await ev(`window.__bxPendingCmd || ''`)) === '', '余额关闭时启动不向宿主索要积分')
@@ -365,12 +367,12 @@ async function run() {
   console.log('\n[7] 重复注入保护')
   const skinSrc = fs.readFileSync(path.join(REPO, 'skin.js'), 'utf8')
   await ev(skinSrc)
-  assert((await ev(`document.querySelectorAll('#bx-panel').length`)) === 1 && (await ev(`window.__bxSkinVer`)) === 9, '重复注入不产生第二个面板')
+  assert((await ev(`document.querySelectorAll('#bx-panel').length`)) === 1 && (await ev(`window.__bxSkinVer`)) === 10, '重复注入不产生第二个面板')
   assert((await ev(`Array.isArray(window.__bxCmdQueue) && window.__bxCmdQueue.includes(window.__bxTitleCmd)`)), '重复注入时标题栏命令仍在队列')
 
   console.log(`\nALL PASS: ${pass.length} assertions`)
-  const report = { version: '2.17.0', when: new Date().toISOString(), passed: pass.length, assertions: pass }
-  fs.writeFileSync(path.join(REPO, 'docs', 'qa-report-v2.17.0.json'), JSON.stringify(report, null, 2))
+  const report = { version: '2.18.0', when: new Date().toISOString(), passed: pass.length, assertions: pass }
+  fs.writeFileSync(path.join(REPO, 'docs', 'qa-report-v2.18.0.json'), JSON.stringify(report, null, 2))
 }
 
 try {
